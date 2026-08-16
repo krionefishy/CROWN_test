@@ -7,9 +7,9 @@ __pycache__/
 .coverage
 htmlcov/
 .DS_Store
+.superdesign/
 models/*.joblib
 reports/*.json
 reports/*.png
 !models/.gitkeep
 !reports/.gitkeep
-

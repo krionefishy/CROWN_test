@@ -12,6 +12,7 @@ COPY pyproject.toml uv.lock* ./
 RUN uv sync --no-dev --no-install-project
 
 COPY app ./app
+COPY shared ./shared
 COPY training ./training
 COPY data ./data
 COPY models ./models
