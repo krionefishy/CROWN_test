@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+models/*.joblib
+reports/*.json
+reports/*.png
+!models/.gitkeep
+!reports/.gitkeep
+
