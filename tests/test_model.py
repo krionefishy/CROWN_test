@@ -1,12 +1,13 @@
 from pathlib import Path
 
-from app.ml.service import ClassifierService
+from app.classification.services import SklearnClassifier
+from app.classification.usecases import ClassifyTextUseCase
 
 
 def test_predicts_clear_mobile_example(model_path: Path) -> None:
-    service = ClassifierService(model_path, confidence_threshold=0.0)
+    use_case = ClassifyTextUseCase(SklearnClassifier(model_path, confidence_threshold=0.0))
 
-    result = service.predict("Разработать Android приложение с push уведомлениями")
+    result = use_case.execute("Разработать Android приложение с push уведомлениями")
 
     assert result.category == "Мобильное приложение"
     assert 0 <= result.confidence <= 1
@@ -14,9 +15,9 @@ def test_predicts_clear_mobile_example(model_path: Path) -> None:
 
 
 def test_applies_review_threshold(model_path: Path) -> None:
-    service = ClassifierService(model_path, confidence_threshold=1.0)
+    use_case = ClassifyTextUseCase(SklearnClassifier(model_path, confidence_threshold=1.0))
 
-    result = service.predict("Необходимо выполнить комплекс работ")
+    result = use_case.execute("Необходимо выполнить комплекс работ")
 
     assert result.category == "Не определено"
     assert result.requires_review is True

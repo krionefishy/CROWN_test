@@ -10,7 +10,7 @@ import joblib
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
-from app.ml.pipeline import build_pipeline
+from app.classification.services.ml_pipeline import build_pipeline
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 

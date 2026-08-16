@@ -6,7 +6,6 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 
 
 def build_pipeline() -> Pipeline:
-    """Build a small-data-friendly Russian text classification pipeline."""
     features = FeatureUnion(
         [
             (

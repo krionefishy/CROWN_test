@@ -1,16 +1,33 @@
 from fastapi.testclient import TestClient
 
 
-def test_health_reports_loaded_model(client: TestClient) -> None:
-    response = client.get("/health")
+def test_serves_web_interface(client: TestClient) -> None:
+    response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "model_ready": True}
+    assert "SpecScope" in response.text
+    assert 'id="classify-button"' in response.text
+    assert response.headers["content-type"].startswith("text/html")
+
+
+def test_serves_web_assets(client: TestClient) -> None:
+    response = client.get("/static/app.js")
+
+    assert response.status_code == 200
+    assert "api/v1/classification/text" in response.text
+    assert response.headers["content-type"].startswith("text/javascript")
+
+
+def test_health_reports_loaded_model(client: TestClient) -> None:
+    response = client.get("/api/v1/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "modelReady": True}
 
 
 def test_classifies_text(client: TestClient) -> None:
     response = client.post(
-        "/api/v1/classify",
+        "/api/v1/classification/text",
         json={"text": "Нужно провести SEO аудит и запустить рекламную кампанию"},
     )
 
@@ -20,7 +37,7 @@ def test_classifies_text(client: TestClient) -> None:
 
 def test_classifies_uploaded_text_file(client: TestClient) -> None:
     response = client.post(
-        "/api/v1/classify/file",
+        "/api/v1/classification/file",
         files={"file": ("task.md", "Создать макеты интерфейса в Figma", "text/markdown")},
     )
 
@@ -33,7 +50,7 @@ def test_classifies_uploaded_text_file(client: TestClient) -> None:
 
 def test_rejects_unsupported_file(client: TestClient) -> None:
     response = client.post(
-        "/api/v1/classify/file",
+        "/api/v1/classification/file",
         files={"file": ("task.xlsx", b"not a spreadsheet", "application/octet-stream")},
     )
 
@@ -41,6 +58,6 @@ def test_rejects_unsupported_file(client: TestClient) -> None:
 
 
 def test_validates_short_text(client: TestClient) -> None:
-    response = client.post("/api/v1/classify", json={"text": "x"})
+    response = client.post("/api/v1/classification/text", json={"text": "x"})
 
     assert response.status_code == 422
