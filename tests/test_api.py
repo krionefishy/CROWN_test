@@ -1,6 +1,23 @@
 from fastapi.testclient import TestClient
 
 
+def test_serves_web_interface(client: TestClient) -> None:
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "SpecScope" in response.text
+    assert 'id="classify-button"' in response.text
+    assert response.headers["content-type"].startswith("text/html")
+
+
+def test_serves_web_assets(client: TestClient) -> None:
+    response = client.get("/static/app.js")
+
+    assert response.status_code == 200
+    assert "api/v1/classification/text" in response.text
+    assert response.headers["content-type"].startswith("text/javascript")
+
+
 def test_health_reports_loaded_model(client: TestClient) -> None:
     response = client.get("/api/v1/health")
 

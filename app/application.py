@@ -2,13 +2,16 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from dishka import AsyncContainer, make_async_container
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api.errors import register_error_handlers
 from app.api.router import api_router
+from app.web.api import router as web_router
 from shared.di.providers import ALL_PROVIDERS
 from shared.settings import Settings
 
@@ -32,6 +35,12 @@ class Application:
 
     def _setup_routes(self) -> None:
         self.app.include_router(api_router, prefix="/api/v1")
+        self.app.mount(
+            "/static",
+            StaticFiles(directory=Path(__file__).resolve().parent / "web" / "static"),
+            name="static",
+        )
+        self.app.include_router(web_router)
 
     def _setup_error_handlers(self) -> None:
         register_error_handlers(self.app)
